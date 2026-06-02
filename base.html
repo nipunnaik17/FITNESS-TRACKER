@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background: #000; color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        #canvas-3d { position: fixed; top: 0; left: 0; z-index: -1; }
+        
+        .glass-panel { 
+            background: rgba(5, 5, 5, 0.8); 
+            backdrop-filter: blur(25px); 
+            border: 1px solid rgba(220, 38, 38, 0.2); 
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+        }
+
+        .btn-elite { 
+            background: linear-gradient(135deg, #7f1d1d, #dc2626); 
+            font-weight: 900; text-transform: uppercase;
+            transition: 0.3s; letter-spacing: 2px;
+        }
+        .btn-elite:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(220, 38, 38, 0.4); }
+        
+        input, select { 
+            background: rgba(20,20,20,0.8) !important; 
+            border: 1px solid #333 !important; 
+            color: white !important; 
+            padding: 1rem !important;
+        }
+        input:focus { border-color: #dc2626 !important; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-3d"></canvas>
+    
+    <nav class="sticky top-0 z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-8 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="/" class="text-xl font-bold tracking-tighter uppercase" style="font-family:'Syncopate'">FITTRACK<span class="text-red-600">PRO</span></a>
+            <div class="flex gap-6 text-[10px] font-black uppercase tracking-widest">
+                <a href="/profile">Dashboard</a>
+                <a href="/logout" class="text-red-600">Disconnect</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 p-4">{% block content %}{% endblock %}</main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#canvas-3d'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const points = [];
+        for (let i = 0; i < 6000; i++) {
+            points.push(new THREE.Vector3((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10));
+        }
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const material = new THREE.PointsMaterial({ color: 0xdc2626, size: 0.015 });
+        const starfield = new THREE.Points(geometry, material);
+        scene.add(starfield);
+        camera.position.z = 3;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            starfield.rotation.y += 0.001;
+            starfield.rotation.x += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

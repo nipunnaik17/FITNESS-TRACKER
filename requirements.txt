@@ -1,0 +1,5 @@
+Flask
+pymongo
+reportlab
+google-generativeai
+werkzeug

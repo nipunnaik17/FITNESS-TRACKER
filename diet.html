@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto glass-panel p-12 mt-8 text-center animate-fade-in">
+    <h2 class="text-4xl font-black uppercase tracking-tighter mb-4" style="font-family:'Syncopate'">NUTRITION</h2>
+    <p class="text-red-600 font-black text-xs uppercase tracking-[0.4em] mb-10">Target TDEE Locked: {{ tdee }} KCAL</p>
+
+    <form method="POST" class="space-y-10">
+        <div class="text-left">
+            <label class="block text-[9px] font-black text-gray-600 uppercase mb-3 text-center">Dietary Intelligence Select</label>
+            <select name="diet_type" class="w-full p-5 bg-black border border-zinc-800 rounded-xl text-white appearance-none text-center font-bold tracking-widest">
+                <option value="Veg">Vegetarian Protocol</option>
+                <option value="Non-Veg">Omnivore Protocol (Meat/Eggs)</option>
+                <option value="Vegan">Plant-Based Protocol</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-elite w-full py-5 rounded-xl text-xs text-white">Generate Meal Profiles</button>
+    </form>
+
+    {% if diet_data %}
+    <div class="mt-12 grid grid-cols-1 gap-4">
+        {% for meal, data in diet_data.plan.items() %}
+        <div class="bg-white/5 p-5 rounded-xl border-l-4 border-red-600 text-left">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-[10px] font-black text-red-600 uppercase">{{ meal }}</span>
+                <span class="text-xs font-black text-white">{{ data.Calories }} KCAL</span>
+            </div>
+            <p class="text-sm font-bold text-gray-300">{{ data.Food }}</p>
+        </div>
+        {% endfor %}
+        <a href="/workout" class="btn-elite block w-full py-4 mt-6 text-white text-center rounded-xl">Initialize Training Path →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

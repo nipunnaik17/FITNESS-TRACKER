@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center py-12 animate-fade-in">
+    
+    <div class="space-y-6 text-center md:text-left">
+        <h1 class="text-6xl font-black uppercase leading-none" style="font-family:'Syncopate'">BIO<br><span class="text-red-600">SCAN</span></h1>
+        <p class="text-gray-400 font-light text-lg mb-8">Initializing high-fidelity biometric analysis. All fields mandatory for protocol generation.</p>
+        
+        <div class="hidden md:flex justify-center items-center p-12 glass-panel border border-red-600/30 shadow-[0_0_50px_rgba(220,38,38,0.1)]">
+            <svg class="w-32 h-32 text-red-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        </div>
+    </div>
+
+    <div class="glass-panel p-8 md:p-12 border-t-4 border-red-600">
+        <form method="POST" class="space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+                <input name="age" type="number" placeholder="AGE" required class="w-full">
+                <select name="gender" class="w-full"><option>Male</option><option>Female</option></select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <input name="height" type="number" step="0.01" placeholder="HEIGHT (FT)" required class="w-full">
+                <input name="weight" type="number" step="0.1" placeholder="WEIGHT (KG)" required class="w-full">
+            </div>
+            <select name="goal" class="w-full">
+                <option value="weight loss">FAT LOSS PROTOCOL</option>
+                <option value="maintenance">MAINTENANCE</option>
+                <option value="gain">MUSCLE GAIN</option>
+            </select>
+            <select name="activity" class="w-full">
+                <option value="sedentary">SEDENTARY (OFFICE)</option>
+                <option value="moderate">MODERATE (3-5 DAYS)</option>
+                <option value="active">ELITE (6-7 DAYS)</option>
+            </select>
+            
+            <button type="submit" class="btn-elite w-full py-5 rounded-xl text-sm text-white">Execute Scan</button>
+        </form>
+
+        {% if bmi %}
+        <div class="mt-8 pt-8 border-t border-white/10 text-center animate-bounce">
+            <p class="text-[10px] font-black text-red-600 tracking-[0.4em] mb-2 uppercase">Analysis Complete</p>
+            <p class="text-5xl font-black text-white">{{ bmi }} <span class="text-xs text-gray-500">BMI</span></p>
+            
+            <p class="text-lg font-black text-red-500 uppercase tracking-widest mt-2 mb-4">{{ category }}</p>
+            
+            <a href="/diet" class="block bg-white text-black py-4 rounded-xl mt-6 font-black uppercase text-xs hover:bg-red-600 hover:text-white transition">Sync Nutrition Profile</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

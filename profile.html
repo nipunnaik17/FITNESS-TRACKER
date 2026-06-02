@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start py-6 animate-fade-in">
+    
+    <div class="lg:col-span-7 space-y-6">
+        
+        <div class="glass-panel p-8 flex justify-between items-center">
+            <h1 class="text-4xl font-black uppercase tracking-tighter" style="font-family:'Syncopate'">Elite Dashboard</h1>
+            <a href="/pdf" class="btn-elite px-6 py-3 rounded-lg text-[10px] text-white shadow-lg">Generate .PDF</a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass-panel p-6 text-center border-l-4 border-red-600">
+                <p class="text-[10px] text-gray-500 font-bold uppercase mb-2">Target TDEE</p>
+                <p class="text-4xl font-black text-red-600">{{ session.tdee }}</p>
+            </div>
+            <div class="glass-panel p-6 text-center border-l-4 border-red-600">
+                <p class="text-[10px] text-gray-500 font-bold uppercase mb-2">BMI Status</p>
+                <p class="text-4xl font-black text-white">{{ session.bmi }}</p>
+            </div>
+        </div>
+
+        <div class="glass-panel p-8">
+            <div class="flex justify-between items-end mb-6 border-b border-red-600/30 pb-4">
+                <h2 class="text-sm font-black text-red-600 uppercase tracking-widest">Active Nutrition Protocol</h2>
+                <div class="text-[10px] text-gray-400 font-bold flex gap-3">
+                    <span>PRO: <span class="text-white">{{ session.diet_data.macros.Protein }}</span></span>
+                    <span>CRB: <span class="text-white">{{ session.diet_data.macros.Carbs }}</span></span>
+                    <span>FAT: <span class="text-white">{{ session.diet_data.macros.Fat }}</span></span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-3">
+                {% for meal, data in session.diet_data.plan.items() %}
+                <div class="p-4 bg-black/40 rounded-lg border border-white/5 flex justify-between items-center transition hover:border-red-600/50">
+                    <div>
+                        <span class="text-[10px] font-black text-red-600 uppercase tracking-widest block mb-1">{{ meal }}</span>
+                        <span class="text-sm text-white font-bold">{{ data.Food }}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-black text-gray-300 block">{{ data.Calories }} KCAL</span>
+                        <span class="text-[9px] text-gray-500 font-bold uppercase">P:{{ data.Protein }} C:{{ data.Carbs }} F:{{ data.Fat }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="glass-panel p-8">
+            <h2 class="text-sm font-black text-red-600 uppercase tracking-widest mb-6 border-b border-red-600/30 pb-4">Training Split: {{ session.recommended_workout }}</h2>
+            <div class="grid grid-cols-1 gap-3">
+                {% for day, task in session.all_workouts[session.recommended_workout].schedule.items() %}
+                <div class="p-4 bg-black/40 rounded-lg border border-white/5 flex gap-6 items-center transition hover:border-red-600/50">
+                    <span class="text-xs font-black text-red-600 w-10">{{ day }}</span>
+                    <span class="text-sm text-gray-300 font-medium">{{ task }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-5 h-full">
+        <div class="glass-panel flex flex-col sticky top-24 border-red-600/50 shadow-[0_0_30px_rgba(220,38,38,0.15)]" style="height: calc(100vh - 8rem);">
+            
+            <div class="bg-red-600 p-4 flex items-center justify-center gap-2 border-b border-red-500/30 shrink-0">
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse shadow-[0_0_10px_white]"></div>
+                <h2 class="font-black text-[10px] uppercase tracking-widest text-white">Tactical AI Engine</h2>
+            </div>
+            
+            <div id="chat-box" class="flex-1 p-5 overflow-y-auto space-y-6 text-xs bg-[#050505] shadow-inner custom-scrollbar">
+                
+                <div class="mr-auto max-w-[90%]">
+                    <div class="bg-zinc-900 border border-white/10 text-gray-300 p-4 rounded-xl rounded-tl-none text-sm leading-relaxed shadow-xl">
+                        Connection Established. Awaiting biometric queries for protocol optimization based on your {{ session.tdee }} KCAL target.
+                    </div>
+                    <div class="text-[8px] text-red-500 mt-1 uppercase font-black">System</div>
+                </div>
+
+            </div>
+
+            <div class="p-4 bg-[#0a0a0a] border-t border-red-900/30 shrink-0">
+                <div class="flex gap-2 overflow-x-auto mb-3 no-scrollbar">
+                    <button onclick="fill('Swap my Breakfast for something high protein.')" class="text-[9px] bg-zinc-800 text-gray-300 px-3 py-1.5 rounded-full border border-zinc-700 whitespace-nowrap uppercase font-black hover:border-red-600 hover:text-white transition">🔄 Swap Meal</button>
+                    <button onclick="fill('Explain the proper form for Day 1 exercises.')" class="text-[9px] bg-zinc-800 text-gray-300 px-3 py-1.5 rounded-full border border-zinc-700 whitespace-nowrap uppercase font-black hover:border-red-600 hover:text-white transition">🏋️ Form Check</button>
+                </div>
+                <div class="flex gap-2">
+                    <input id="chat-input" type="text" placeholder="Transmit Command..." autocomplete="off" class="flex-1 p-3 bg-black text-white text-xs outline-none border border-zinc-800 rounded-lg focus:border-red-600 transition-colors shadow-inner">
+                    <button id="send-btn" onclick="send()" class="btn-elite px-5 rounded-lg text-[10px] text-white shadow-lg">SEND</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Sleek scrollbar for the chat box */
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 10px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+</style>
+
+<script>
+    async function send() {
+        const input = document.getElementById('chat-input');
+        const box = document.getElementById('chat-box');
+        const btn = document.getElementById('send-btn');
+        if(!input.value.trim()) return;
+        
+        const userMsg = input.value;
+        
+        // CRITICAL FIX: Sleek User Message Bubble
+        box.innerHTML += `
+        <div class="ml-auto max-w-[85%] animate-fade-in">
+            <div class="bg-red-600/20 border border-red-600/50 text-white p-3 rounded-xl rounded-tr-none text-sm font-medium shadow-lg">
+                ${userMsg}
+            </div>
+            <div class="text-[8px] text-gray-500 text-right mt-1 uppercase font-bold">You</div>
+        </div>`;
+        
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+        
+        // Loading State
+        btn.innerText = "WAIT";
+        btn.style.opacity = "0.5";
+
+        try {
+            const res = await fetch('/ask_ai', { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({message: userMsg}) 
+            });
+            const data = await res.json();
+            
+            // Format Bold Text
+            const formattedReply = data.reply.replace(/\*\*(.*?)\*\*/g, '<strong class="text-red-400">$1</strong>');
+            
+            // CRITICAL FIX: AI Message Bubble with 'whitespace-pre-wrap' so line breaks actually work!
+            box.innerHTML += `
+            <div class="mr-auto max-w-[95%] animate-fade-in mt-2">
+                <div class="bg-zinc-900 border border-white/10 text-gray-200 p-4 rounded-xl rounded-tl-none text-sm leading-relaxed shadow-xl whitespace-pre-wrap">${formattedReply}</div>
+                <div class="text-[8px] text-red-500 mt-1 uppercase font-black">Tactical AI</div>
+            </div>`;
+            
+        } catch (e) { 
+            box.innerHTML += `<div class="text-red-500 text-center font-black py-4 uppercase tracking-widest text-[10px]">Signal Lost</div>`; 
+        }
+        
+        // Reset State
+        btn.innerText = "SEND";
+        btn.style.opacity = "1";
+        box.scrollTop = box.scrollHeight;
+    }
+    
+    function fill(t) { document.getElementById('chat-input').value = t; send(); }
+
+    // Allow pressing "Enter" to send
+    document.getElementById('chat-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') send();
+    });
+</script>
+{% endblock %}
